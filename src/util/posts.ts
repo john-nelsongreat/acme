@@ -1,3 +1,5 @@
+import { asset } from './asset'
+
 export type Post = {
   slug: string
   title: string
@@ -19,7 +21,7 @@ export const posts: Post[] = [
       'Oil it monthly, wax it quarterly, never soak it. A ten-minute routine that adds decades.',
     tag: 'Care guide',
     emoji: '🪵',
-    image: '/journal/1.jpg',
+    image: asset('/journal/1.jpg'),
     date: 'November 12, 2026',
     readTime: '5 min read',
     body: [
@@ -37,7 +39,7 @@ export const posts: Post[] = [
       'You do not need ten stones. You need one, a strop, and the patience of a slow Sunday.',
     tag: 'Technique',
     emoji: '🔪',
-    image: '/journal/2.jpg',
+    image: asset('/journal/2.jpg'),
     date: 'October 28, 2026',
     readTime: '7 min read',
     body: [
@@ -55,7 +57,7 @@ export const posts: Post[] = [
       'A visit to the family mill in the Willamette Valley that has supplied us since 1991.',
     tag: 'Sourcing',
     emoji: '🌲',
-    image: '/journal/3.jpg',
+    image: asset('/journal/3.jpg'),
     date: 'October 3, 2026',
     readTime: '6 min read',
     body: [
@@ -73,7 +75,7 @@ export const posts: Post[] = [
       'Cheap tools are expensive. A short argument for the things you will still be using in twenty years.',
     tag: 'Philosophy',
     emoji: '🧰',
-    image: '/workshop.jpg',
+    image: asset('/workshop.jpg'),
     date: 'September 15, 2026',
     readTime: '4 min read',
     body: [

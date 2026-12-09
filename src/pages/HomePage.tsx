@@ -9,6 +9,7 @@ import { categories, products } from '../util/products'
 import { posts } from '../util/posts'
 import { notify } from '../util/toast'
 import { useVersion } from '../util/version'
+import { asset } from '../util/asset'
 import type { Category } from '../types'
 
 type Sort = 'featured' | 'price-asc' | 'price-desc' | 'rating'
@@ -311,7 +312,7 @@ export default function HomePage() {
             <div className="overflow-hidden rounded-3xl border border-stone-700">
               {version === 'v2' ? (
                 <img
-                  src="/workshop.jpg"
+                  src={asset('/workshop.jpg')}
                   alt="Inside the ACME Workshop"
                   loading="lazy"
                   className="aspect-[4/3] w-full object-cover"

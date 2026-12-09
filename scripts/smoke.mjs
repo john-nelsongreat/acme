@@ -2,7 +2,9 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync } from 'node:fs'
 
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
-const BASE = 'http://localhost:5173'
+const BASE = (process.env.SMOKE_BASE ?? 'http://localhost:5173').replace(/\/$/, '')
+// Path prefix the app is served under ('' at the root, '/acme' on GitHub Pages).
+const BASE_PATH = new URL(BASE).pathname.replace(/\/$/, '')
 
 const results = []
 const consoleErrors = []
@@ -85,7 +87,7 @@ try {
   page.on('pageerror', (err) => pageErrors.push(String(err)))
 
   // --- Home page ---
-  await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 30000 })
+  await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded', timeout: 30000 })
   await page.waitForSelector('h1', { timeout: 10000 })
 
   const h1 = await page.$eval('h1', (el) => el.textContent ?? '')
@@ -144,7 +146,7 @@ try {
 
   // --- Journal cards link to real entries ---
   const journalHref = await page.$eval('#journal article a', (el) => el.getAttribute('href') ?? '')
-  check('Journal card links to an entry', journalHref.startsWith('/journal/'), journalHref)
+  check('Journal card links to an entry', journalHref.startsWith(`${BASE_PATH}/journal/`), journalHref)
 
   // --- Add to cart ---
   await page.evaluate(() => {
@@ -159,11 +161,11 @@ try {
   )
   check('Add to cart shows toast', true)
 
-  const badge = await page.$eval('header a[href="/cart"]', (el) => el.textContent ?? '')
+  const badge = await page.$eval(`header a[href="${BASE_PATH}/cart"]`, (el) => el.textContent ?? '')
   check('Header cart badge updates', badge.includes('1'), badge.trim())
 
   // --- Product detail ---
-  await page.click('article a[href="/product/1"]')
+  await page.click(`article a[href="${BASE_PATH}/product/1"]`)
   await page.waitForSelector('h1', { timeout: 10000 })
   const detailH1 = await page.$eval('h1', (el) => el.textContent ?? '')
   check('Product page renders', detailH1.includes('Chisel'), detailH1)
@@ -275,7 +277,7 @@ try {
   check('404 page renders', notFoundText.includes('shelf is empty'), '')
 
   // --- Footer has no placeholder links ---
-  await page.goto(BASE, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' })
   await page.waitForSelector('footer', { timeout: 10000 })
   const footerHrefs = await page.$$eval('footer a', (links) =>
     links.map((link) => link.getAttribute('href')),
@@ -394,7 +396,7 @@ try {
 
   // --- Mobile viewport sanity ---
   await page.setViewport({ width: 390, height: 844 })
-  await page.goto(BASE, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' })
   await page.waitForSelector('h1')
   const mobileOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth <= window.innerWidth + 1,

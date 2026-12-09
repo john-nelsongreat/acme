@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { useVersion } from '../util/version'
+import { asset } from '../util/asset'
 
 const values = [
   {
@@ -75,7 +76,7 @@ export default function AboutPage() {
           <div className="overflow-hidden rounded-3xl border border-stone-200 bg-stone-100 shadow-xl">
             {version === 'v2' ? (
               <img
-                src="/workshop.jpg"
+                src={asset('/workshop.jpg')}
                 alt="The ACME Workshop bench"
                 className="aspect-[4/3] w-full object-cover"
               />

@@ -14,8 +14,10 @@ import Toaster from './components/Toaster'
 import VersionSwitch from './components/VersionSwitch'
 
 export default function App() {
+  const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
+
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename || undefined}>
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />

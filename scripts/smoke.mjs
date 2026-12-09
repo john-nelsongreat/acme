@@ -8,6 +8,9 @@ const BASE_PATH = new URL(BASE).pathname.replace(/\/$/, '')
 
 const results = []
 const consoleErrors = []
+// GitHub Pages serves 404.html for SPA deep links, so the document itself
+// returns 404 even though the app renders. Track those expected fallbacks.
+const documentFallbacks = new Set()
 const pageErrors = []
 
 function check(name, passed, detail = '') {
@@ -81,8 +84,15 @@ try {
   const page = await browser.newPage()
   await page.setViewport({ width: 1280, height: 900 })
 
+  page.on('response', (res) => {
+    if (res.status() === 404 && res.request().resourceType() === 'document') {
+      documentFallbacks.add(res.url())
+    }
+  })
   page.on('console', (msg) => {
-    if (msg.type() === 'error') consoleErrors.push(msg.text())
+    if (msg.type() === 'error') {
+      consoleErrors.push({ text: msg.text(), url: msg.location()?.url ?? '' })
+    }
   })
   page.on('pageerror', (err) => pageErrors.push(String(err)))
 
@@ -406,9 +416,17 @@ try {
   await page.screenshot({ path: 'screenshots/06-mobile.png', fullPage: false })
 
   // --- Report console/page errors ---
-  const realConsoleErrors = consoleErrors.filter(
-    (text) => !text.includes('Download the React DevTools'),
-  )
+  const realConsoleErrors = consoleErrors
+    .filter(({ text }) => !text.includes('Download the React DevTools'))
+    .filter(
+      ({ text, url }) =>
+        !(
+          documentFallbacks.has(url) &&
+          text.includes('Failed to load resource') &&
+          text.includes('404')
+        ),
+    )
+    .map(({ text }) => text)
   check('No console errors', realConsoleErrors.length === 0, realConsoleErrors.join(' | ').slice(0, 300))
   check('No uncaught page errors', pageErrors.length === 0, pageErrors.join(' | ').slice(0, 300))
 } finally {

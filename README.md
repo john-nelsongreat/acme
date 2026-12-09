@@ -4,6 +4,8 @@
 
 A full-scale storefront built with Vite, React, TypeScript, React Router, and Tailwind CSS — with a live switch between **two complete visual versions** of the entire site.
 
+**Live site:** **[john-nelsongreat.github.io/acme](https://john-nelsongreat.github.io/acme/)**
+
 ![ACME Workshop — Version 2 home page](docs/compare/v2-home.jpg)
 
 ## 🎭 Two versions, one codebase
@@ -142,6 +144,16 @@ This launches headless Chrome and runs **47 checks** against the real rendered a
 - contact form submission
 - mobile overflow check
 - zero console errors and zero uncaught page errors
+
+Set `SMOKE_BASE` to test another origin, such as the deployed site:
+
+```powershell
+$env:SMOKE_BASE='https://john-nelsongreat.github.io/acme'; node scripts/smoke.mjs
+```
+
+### Deployment
+
+Pushing to `main` builds and deploys the site to GitHub Pages through `.github/workflows/deploy.yml`. Production assets are scoped to the `/acme/` project subpath, and `dist/404.html` mirrors `index.html` so SPA deep links such as `/cart` and `/journal/end-grain-board-care` render correctly.
 
 ### Regenerate the comparison gallery
 

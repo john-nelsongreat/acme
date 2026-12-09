@@ -70,7 +70,7 @@ export default function ProductPage() {
         </nav>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-16">
-          <div className="overflow-hidden rounded-3xl border border-stone-200 bg-stone-100 shadow-sm">
+          <div className="self-start overflow-hidden rounded-3xl border border-stone-200 bg-stone-100 shadow-sm">
             <ProductImage
               product={product}
               eager

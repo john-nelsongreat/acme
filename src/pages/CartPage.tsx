@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
+import ProductImage from '../components/ProductImage'
 import {
   clearCart,
   deleteFromCart,
@@ -79,9 +80,8 @@ export default function CartPage() {
                   to={`/product/${item.id}`}
                   className="shrink-0 overflow-hidden rounded-xl"
                 >
-                  <img
-                    src={item.image}
-                    alt={item.name}
+                  <ProductImage
+                    product={item}
                     className="h-24 w-24 object-cover"
                   />
                 </Link>

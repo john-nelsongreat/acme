@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import ProductCard from '../components/ProductCard'
+import ProductImage from '../components/ProductImage'
 import { products } from '../util/products'
 import { addToCart } from '../util/cart'
 import { money } from '../util/format'
@@ -54,20 +55,25 @@ export default function ProductPage() {
 
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:py-16">
         <nav className="text-sm text-stone-500">
-          <Link to="/" className="transition-colors hover:text-ink">
+          <Link to="/#shop" className="transition-colors hover:text-ink">
             Shop
           </Link>
           <span className="mx-2">/</span>
-          <span>{product.category}</span>
+          <Link
+            to={`/?category=${product.category}#shop`}
+            className="transition-colors hover:text-ink"
+          >
+            {product.category}
+          </Link>
           <span className="mx-2">/</span>
           <span className="text-ink">{product.name}</span>
         </nav>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="overflow-hidden rounded-3xl border border-stone-200 bg-stone-100 shadow-sm">
-            <img
-              src={product.image}
-              alt={product.name}
+            <ProductImage
+              product={product}
+              eager
               className="aspect-square w-full object-cover"
             />
           </div>
@@ -163,7 +169,7 @@ export default function ProductPage() {
                 More from {product.category}
               </h2>
               <Link
-                to="/#shop"
+                to={`/?category=${product.category}#shop`}
                 className="text-sm font-semibold text-accent hover:underline"
               >
                 See all →

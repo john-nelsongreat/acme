@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
+import ProductImage from '../components/ProductImage'
 import { clearCart, useCart } from '../util/cart'
 import { money } from '../util/format'
 import { notify } from '../util/toast'
@@ -295,9 +296,8 @@ export default function CheckoutPage() {
               {cart.map((item) => (
                 <li key={item.id} className="flex items-center gap-3">
                   <div className="relative shrink-0">
-                    <img
-                      src={item.image}
-                      alt={item.name}
+                    <ProductImage
+                      product={item}
                       className="h-14 w-14 rounded-xl object-cover"
                     />
                     <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[10px] font-bold text-cream">

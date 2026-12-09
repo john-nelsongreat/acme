@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import ProductImage from './ProductImage'
 import { addToCart } from '../util/cart'
 import { money } from '../util/format'
 import { notify } from '../util/toast'
@@ -20,10 +21,8 @@ export default function ProductCard({ product }: { product: Product }) {
     <article className="group overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-shadow hover:shadow-md">
       <Link to={`/product/${product.id}`} className="block">
         <div className="relative aspect-square overflow-hidden bg-stone-100">
-          <img
-            src={product.image}
-            alt={product.name}
-            loading="lazy"
+          <ProductImage
+            product={product}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
           {product.badge && (

@@ -1,6 +1,13 @@
 import { Link } from 'react-router-dom'
 import { useCart } from '../util/cart'
 
+const navLinks = [
+  { to: '/#shop', label: 'Shop' },
+  { to: '/journal', label: 'Journal' },
+  { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Contact' },
+]
+
 export default function Header() {
   const { cartCount } = useCart()
 
@@ -17,15 +24,15 @@ export default function Header() {
         </Link>
 
         <nav className="hidden items-center gap-8 text-sm font-medium text-stone-600 md:flex">
-          <a href="/#shop" className="transition-colors hover:text-ink">
-            Shop
-          </a>
-          <a href="/#journal" className="transition-colors hover:text-ink">
-            Journal
-          </a>
-          <a href="/#about" className="transition-colors hover:text-ink">
-            About
-          </a>
+          {navLinks.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className="transition-colors hover:text-ink"
+            >
+              {link.label}
+            </Link>
+          ))}
         </nav>
 
         <Link
@@ -41,6 +48,24 @@ export default function Header() {
           )}
         </Link>
       </div>
+
+      <nav className="flex items-center gap-5 overflow-x-auto border-t border-stone-200/80 px-4 py-2 text-sm font-medium text-stone-600 md:hidden">
+        {navLinks.map((link) => (
+          <Link
+            key={link.to}
+            to={link.to}
+            className="whitespace-nowrap transition-colors hover:text-ink"
+          >
+            {link.label}
+          </Link>
+        ))}
+        <Link
+          to="/faq"
+          className="whitespace-nowrap transition-colors hover:text-ink"
+        >
+          FAQ
+        </Link>
+      </nav>
     </header>
   )
 }

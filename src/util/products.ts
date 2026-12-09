@@ -11,7 +11,8 @@ export const products: Product[] = [
     description:
       'Six high-carbon steel chisels, hand-finished and honed, with oiled walnut handles that only get better with use.',
     category: 'Tools',
-    image: productArt('🪚', '#f59e0b', '#92400e'),
+    image: '/products/1.jpg',
+    art: productArt('🪚', '#f59e0b', '#92400e'),
     rating: 4.8,
     reviews: 214,
     badge: 'Bestseller',
@@ -23,7 +24,8 @@ export const products: Product[] = [
     description:
       'A thick, end-grain board milled from a single slab of black walnut. Finished with food-safe oil and beeswax.',
     category: 'Home',
-    image: productArt('🪵', '#fb923c', '#7c2d12'),
+    image: '/products/2.jpg',
+    art: productArt('🪵', '#fb923c', '#7c2d12'),
     rating: 4.7,
     reviews: 98,
     badge: 'New',
@@ -35,7 +37,8 @@ export const products: Product[] = [
     description:
       'Ten-ounce waxed canvas with bridle leather straps, riveted pockets, and a fit that stays put through a long shift.',
     category: 'Apparel',
-    image: productArt('🥋', '#a8a29e', '#44403c'),
+    image: '/products/3.jpg',
+    art: productArt('🥋', '#a8a29e', '#44403c'),
     rating: 4.9,
     reviews: 342,
     badge: 'Bestseller',
@@ -47,7 +50,8 @@ export const products: Product[] = [
     description:
       'A machined brass body, two precision vials, and a satisfying weight in the hand. Small enough to live in a pocket.',
     category: 'Tools',
-    image: productArt('📏', '#a3e635', '#3f6212'),
+    image: '/products/4.jpg',
+    art: productArt('📏', '#a3e635', '#3f6212'),
     rating: 4.6,
     reviews: 76,
   },
@@ -58,7 +62,8 @@ export const products: Product[] = [
     description:
       'A hand-thrown stoneware dripper and carafe in a matte glaze. Brews a clean cup and looks good doing it.',
     category: 'Home',
-    image: productArt('☕', '#7dd3fc', '#075985'),
+    image: '/products/5.jpg',
+    art: productArt('☕', '#7dd3fc', '#075985'),
     rating: 4.8,
     reviews: 187,
     badge: 'Bestseller',
@@ -70,7 +75,8 @@ export const products: Product[] = [
     description:
       'Eighteen-ounce cotton canvas, bar-tacked handles, and an interior pocket for the things you always lose.',
     category: 'Accessories',
-    image: productArt('👜', '#fda4af', '#9f1239'),
+    image: '/products/6.jpg',
+    art: productArt('👜', '#fda4af', '#9f1239'),
     rating: 4.5,
     reviews: 129,
   },
@@ -81,7 +87,8 @@ export const products: Product[] = [
     description:
       'Cushioned merino wool socks with a reinforced heel and toe. Warm when it is cold, dry when it is not.',
     category: 'Apparel',
-    image: productArt('🧦', '#c4b5fd', '#5b21b6'),
+    image: '/products/7.jpg',
+    art: productArt('🧦', '#c4b5fd', '#5b21b6'),
     rating: 4.7,
     reviews: 402,
   },
@@ -92,7 +99,8 @@ export const products: Product[] = [
     description:
       'A solid titanium barrel, a smooth bolt action, and a pocket clip that actually holds. Refillable, of course.',
     category: 'Accessories',
-    image: productArt('🖊️', '#94a3b8', '#1e293b'),
+    image: '/products/8.jpg',
+    art: productArt('🖊️', '#94a3b8', '#1e293b'),
     rating: 4.9,
     reviews: 88,
     badge: 'Limited',
@@ -104,7 +112,8 @@ export const products: Product[] = [
     description:
       'Hard maple, dovetailed corners, and felt-lined drawers that glide on waxed wood runners. An heirloom from day one.',
     category: 'Tools',
-    image: productArt('🧰', '#f87171', '#991b1b'),
+    image: '/products/9.jpg',
+    art: productArt('🧰', '#f87171', '#991b1b'),
     rating: 4.9,
     reviews: 54,
   },
@@ -115,7 +124,8 @@ export const products: Product[] = [
     description:
       'Stonewashed European linen that gets softer with every wash. Absorbent, lint-free, and genuinely hard to wear out.',
     category: 'Home',
-    image: productArt('🧺', '#5eead4', '#115e59'),
+    image: '/products/10.jpg',
+    art: productArt('🧺', '#5eead4', '#115e59'),
     rating: 4.6,
     reviews: 145,
   },
@@ -126,7 +136,8 @@ export const products: Product[] = [
     description:
       'A weatherproof waxed canvas rucksack with a padded laptop sleeve, leather base, and brass hardware. Built for decades.',
     category: 'Accessories',
-    image: productArt('🎒', '#6ee7b7', '#065f46'),
+    image: '/products/11.jpg',
+    art: productArt('🎒', '#6ee7b7', '#065f46'),
     rating: 4.8,
     reviews: 261,
     badge: 'Bestseller',
@@ -138,7 +149,8 @@ export const products: Product[] = [
     description:
       'Kiln-fired enamel over steel with a rolled rim and a speckled finish. For coffee at dawn and soup after dark.',
     category: 'Home',
-    image: productArt('🍵', '#fde047', '#a16207'),
+    image: '/products/12.jpg',
+    art: productArt('🍵', '#fde047', '#a16207'),
     rating: 4.4,
     reviews: 67,
     badge: 'New',

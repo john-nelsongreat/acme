@@ -15,6 +15,60 @@ function check(name, passed, detail = '') {
 
 mkdirSync('screenshots', { recursive: true })
 
+async function settleImages(page) {
+  await page.evaluate(async () => {
+    const root = document.documentElement
+    const previousBehavior = root.style.scrollBehavior
+    root.style.scrollBehavior = 'auto'
+
+    const images = [...document.images]
+    images.forEach((img) => {
+      img.loading = 'eager'
+    })
+    const height = document.body.scrollHeight
+    const step = Math.max(400, Math.floor(window.innerHeight * 0.75))
+    for (let y = 0; y < height; y += step) {
+      window.scrollTo(0, y)
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+    window.scrollTo(0, 0)
+    await Promise.all(
+      images.map(
+        (img) =>
+          new Promise((resolve) => {
+            if (img.complete && img.naturalWidth > 0) return resolve()
+            img.addEventListener('load', resolve, { once: true })
+            img.addEventListener('error', resolve, { once: true })
+            setTimeout(resolve, 6000)
+          }),
+      ),
+    )
+    window.scrollTo(0, 0)
+    root.style.scrollBehavior = previousBehavior
+  })
+  await new Promise((resolve) => setTimeout(resolve, 500))
+}
+
+// --- Verify every downloaded photo is actually served ---
+const photoPaths = [
+  ...Array.from({ length: 12 }, (_, i) => `/products/${i + 1}.jpg`),
+  '/journal/1.jpg',
+  '/journal/2.jpg',
+  '/journal/3.jpg',
+  '/workshop.jpg',
+]
+let reachable = 0
+for (const path of photoPaths) {
+  try {
+    const res = await fetch(BASE + path)
+    const type = res.headers.get('content-type') ?? ''
+    if (res.ok && type.startsWith('image/')) reachable++
+  } catch {
+    // counted as missing
+  }
+}
+check('All 16 real photos are served', reachable === photoPaths.length, `${reachable}/${photoPaths.length}`)
+
 const browser = await puppeteer.launch({
   executablePath: CHROME,
   headless: true,
@@ -43,7 +97,34 @@ try {
   const bodyText = await page.evaluate(() => document.body.innerText)
   check('Body is not blank', bodyText.trim().length > 400, `${bodyText.trim().length} chars`)
 
+  // Real photography loads in the grid
+  await page.evaluate(() => document.querySelector('#shop')?.scrollIntoView())
+  await new Promise((r) => setTimeout(r, 900))
+  const loadedPhotos = await page.$$eval('#shop img', (imgs) =>
+    imgs.filter((img) => img.complete && img.naturalWidth > 0).length,
+  )
+  check('Product photos render in grid', loadedPhotos >= 3, `${loadedPhotos} loaded`)
+
+  await settleImages(page)
+  const homeImageCount = await page.$$eval('img', (imgs) =>
+    imgs.filter((img) => img.naturalWidth > 0).length,
+  )
+  check('All home images load', homeImageCount === 18, `${homeImageCount}/18`)
   await page.screenshot({ path: 'screenshots/01-home.png', fullPage: true })
+
+  // --- Version switch (v2 photography <-> v1 illustration) ---
+  const switchButton = await page.$('button[aria-label^="Switch to Version"]')
+  check('Version switch is present', Boolean(switchButton))
+
+  await page.click('button[aria-label^="Switch to Version"]')
+  await new Promise((r) => setTimeout(r, 500))
+  const v1Src = await page.$eval('#shop article img', (el) => el.getAttribute('src') ?? '')
+  check('V1 shows illustrated art', v1Src.startsWith('data:image/svg'), v1Src.slice(0, 34))
+
+  await page.click('button[aria-label^="Switch to Version"]')
+  await new Promise((r) => setTimeout(r, 500))
+  const v2Src = await page.$eval('#shop article img', (el) => el.getAttribute('src') ?? '')
+  check('V2 shows real photography', v2Src.includes('/products/'), v2Src)
 
   // --- Filter interaction ---
   await page.evaluate(() => {
@@ -60,6 +141,10 @@ try {
     btn?.click()
   })
   await new Promise((r) => setTimeout(r, 200))
+
+  // --- Journal cards link to real entries ---
+  const journalHref = await page.$eval('#journal article a', (el) => el.getAttribute('href') ?? '')
+  check('Journal card links to an entry', journalHref.startsWith('/journal/'), journalHref)
 
   // --- Add to cart ---
   await page.evaluate(() => {
@@ -82,6 +167,17 @@ try {
   await page.waitForSelector('h1', { timeout: 10000 })
   const detailH1 = await page.$eval('h1', (el) => el.textContent ?? '')
   check('Product page renders', detailH1.includes('Chisel'), detailH1)
+
+  const detailPhoto = await page.$eval('main img', (el) => ({
+    src: el.getAttribute('src') ?? '',
+    loaded: el.complete && el.naturalWidth > 0,
+  }))
+  check(
+    'Product page shows a loaded photo',
+    detailPhoto.src.includes('/products/') && detailPhoto.loaded,
+    detailPhoto.src,
+  )
+  await settleImages(page)
   await page.screenshot({ path: 'screenshots/02-product.png', fullPage: true })
 
   // add 2 more via quantity stepper
@@ -116,6 +212,7 @@ try {
     return el?.textContent?.trim()
   })
   check('Cart quantity merged (1+3=4)', qty === '4', `qty=${qty}`)
+  await settleImages(page)
   await page.screenshot({ path: 'screenshots/03-cart.png', fullPage: true })
 
   // --- Checkout ---
@@ -129,6 +226,7 @@ try {
     timeout: 10000,
   })
   check('Checkout page opens', true)
+  await settleImages(page)
   await page.screenshot({ path: 'screenshots/04-checkout.png', fullPage: true })
 
   // Fill form
@@ -155,6 +253,7 @@ try {
   const confirmText = await page.evaluate(() => document.body.innerText)
   check('Order confirmation shown', confirmText.includes('ACME-'), '')
   check('Confirmation email echoed', confirmText.includes('maker@example.com'), '')
+  await settleImages(page)
   await page.screenshot({ path: 'screenshots/05-confirmation.png', fullPage: true })
 
   // --- Empty cart state ---
@@ -175,6 +274,124 @@ try {
   const notFoundText = await page.evaluate(() => document.body.innerText)
   check('404 page renders', notFoundText.includes('shelf is empty'), '')
 
+  // --- Footer has no placeholder links ---
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('footer', { timeout: 10000 })
+  const footerHrefs = await page.$$eval('footer a', (links) =>
+    links.map((link) => link.getAttribute('href')),
+  )
+  const duds = footerHrefs.filter((href) => !href || href === '#')
+  check('Footer has no placeholder links', duds.length === 0, duds.join(', ') || `${footerHrefs.length} links`)
+
+  // --- Category deep link (footer "Tools" etc.) ---
+  await page.goto(`${BASE}/?category=Tools#shop`, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('#shop article', { timeout: 10000 })
+  await new Promise((r) => setTimeout(r, 400))
+  const deepCount = await page.$$eval('#shop article', (els) => els.length)
+  check('Category link filters the shop', deepCount === 3, `${deepCount} cards`)
+
+  // --- All content pages render (no dud links) ---
+  const routes = [
+    ['/journal', 'Workshop Journal'],
+    ['/journal/end-grain-board-care', 'end-grain'],
+    ['/journal/sharpening-demystified', 'Sharpening'],
+    ['/journal/where-our-walnut-comes-from', 'walnut'],
+    ['/about', 'workshop'],
+    ['/contact', 'Talk to the workshop'],
+    ['/shipping', 'Shipping'],
+    ['/returns', 'Returns'],
+    ['/repairs', 'Lifetime repairs'],
+    ['/faq', 'Frequently asked'],
+    ['/careers', 'Careers'],
+    ['/privacy', 'Privacy'],
+    ['/terms', 'Terms'],
+  ]
+  for (const [path, expected] of routes) {
+    await page.goto(BASE + path, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('h1', { timeout: 10000 })
+    const text = await page.evaluate(() => document.body.innerText)
+    check(
+      `Page ${path} renders`,
+      text.includes(expected) && !text.includes('This shelf is empty'),
+      expected,
+    )
+  }
+
+  // --- All 12 product pages render ---
+  let productPagesOk = 0
+  for (let id = 1; id <= 12; id++) {
+    await page.goto(`${BASE}/product/${id}`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('h1', { timeout: 10000 })
+    const text = await page.evaluate(() => document.body.innerText)
+    if (text.includes('Add to cart') && !text.includes('couldn')) productPagesOk++
+  }
+  check('All 12 product pages render', productPagesOk === 12, `${productPagesOk}/12`)
+
+  // --- Contact form works ---
+  await page.goto(`${BASE}/contact`, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('#message', { timeout: 10000 })
+  await page.type('#name', 'Ada Maker')
+  await page.type('#email', 'ada@example.com')
+  await page.type('#message', 'Do you sharpen chisels on Saturdays?')
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Send message'),
+    )
+    btn?.click()
+  })
+  await page.waitForFunction(() => document.body.innerText.includes('Message sent'), {
+    timeout: 5000,
+  })
+  check('Contact form submits', true)
+
+  // --- Screenshots of new pages ---
+  await page.goto(`${BASE}/journal`, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('h1')
+  await settleImages(page)
+  await page.screenshot({ path: 'screenshots/07-journal.png', fullPage: true })
+  const journalPhotoCount = await page.$$eval('main img', (imgs) =>
+    imgs.filter((img) => img.complete && img.naturalWidth > 0).length,
+  )
+  check('Journal photos render', journalPhotoCount >= 4, `${journalPhotoCount} loaded`)
+
+  await page.goto(`${BASE}/journal/end-grain-board-care`, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('h1')
+  await settleImages(page)
+  await page.screenshot({ path: 'screenshots/08-journal-post.png', fullPage: true })
+  const postPhoto = await page.$eval('main img', (el) => ({
+    src: el.getAttribute('src') ?? '',
+    width: el.naturalWidth,
+  }))
+  check(
+    'Journal entry photo renders',
+    postPhoto.src.includes('/journal/') && postPhoto.width > 0,
+    `${postPhoto.width}px`,
+  )
+
+  await page.goto(`${BASE}/about`, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('h1')
+  await settleImages(page)
+  await page.screenshot({ path: 'screenshots/09-about.png', fullPage: true })
+  const aboutPhoto = await page.$eval('main img', (el) => ({
+    src: el.getAttribute('src') ?? '',
+    width: el.naturalWidth,
+  }))
+  check(
+    'About workshop photo renders',
+    aboutPhoto.src.includes('/workshop.jpg') && aboutPhoto.width > 0,
+    `${aboutPhoto.width}px`,
+  )
+
+  await page.goto(`${BASE}/shipping`, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('h1')
+  await settleImages(page)
+  await page.screenshot({ path: 'screenshots/10-shipping.png', fullPage: true })
+
+  await page.goto(`${BASE}/contact`, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('h1')
+  await settleImages(page)
+  await page.screenshot({ path: 'screenshots/11-contact.png', fullPage: true })
+
   // --- Mobile viewport sanity ---
   await page.setViewport({ width: 390, height: 844 })
   await page.goto(BASE, { waitUntil: 'domcontentloaded' })
@@ -183,7 +400,8 @@ try {
     () => document.documentElement.scrollWidth <= window.innerWidth + 1,
   )
   check('No horizontal overflow on mobile', mobileOverflow, '')
-  await page.screenshot({ path: 'screenshots/06-mobile.png', fullPage: true })
+  await settleImages(page)
+  await page.screenshot({ path: 'screenshots/06-mobile.png', fullPage: false })
 
   // --- Report console/page errors ---
   const realConsoleErrors = consoleErrors.filter(

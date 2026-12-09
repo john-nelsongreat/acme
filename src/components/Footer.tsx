@@ -1,15 +1,37 @@
 import { Link } from 'react-router-dom'
 
-const shopLinks = ['Tools', 'Home', 'Apparel', 'Accessories']
+const shopLinks = [
+  { label: 'Tools', to: '/?category=Tools#shop' },
+  { label: 'Home', to: '/?category=Home#shop' },
+  { label: 'Apparel', to: '/?category=Apparel#shop' },
+  { label: 'Accessories', to: '/?category=Accessories#shop' },
+]
+
+const companyLinks = [
+  { label: 'About us', to: '/about' },
+  { label: 'Journal', to: '/journal' },
+  { label: 'Careers', to: '/careers' },
+  { label: 'Contact', to: '/contact' },
+]
+
+const supportLinks = [
+  { label: 'Shipping', to: '/shipping' },
+  { label: 'Returns', to: '/returns' },
+  { label: 'Lifetime repairs', to: '/repairs' },
+  { label: 'FAQ', to: '/faq' },
+]
 
 export default function Footer() {
   return (
     <footer className="mt-20 bg-ink text-stone-300">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
         <div className="md:col-span-1">
-          <p className="font-display text-xl font-semibold text-cream">
+          <Link
+            to="/"
+            className="font-display text-xl font-semibold text-cream transition-colors hover:text-amber-300"
+          >
             ACME Workshop
-          </p>
+          </Link>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-stone-400">
             Tools and goods for people who make things. Sourced honestly, built
             to be used for decades — not seasons.
@@ -24,11 +46,14 @@ export default function Footer() {
             Shop
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm">
-            {shopLinks.map((label) => (
-              <li key={label}>
-                <a href="/#shop" className="transition-colors hover:text-cream">
-                  {label}
-                </a>
+            {shopLinks.map((link) => (
+              <li key={link.label}>
+                <Link
+                  to={link.to}
+                  className="transition-colors hover:text-cream"
+                >
+                  {link.label}
+                </Link>
               </li>
             ))}
           </ul>
@@ -39,29 +64,16 @@ export default function Footer() {
             Company
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm">
-            <li>
-              <a href="/#about" className="transition-colors hover:text-cream">
-                About us
-              </a>
-            </li>
-            <li>
-              <a href="/#journal" className="transition-colors hover:text-cream">
-                Journal
-              </a>
-            </li>
-            <li>
-              <Link to="/" className="transition-colors hover:text-cream">
-                Careers
-              </Link>
-            </li>
-            <li>
-              <a
-                href="mailto:hello@acmeworkshop.com"
-                className="transition-colors hover:text-cream"
-              >
-                Contact
-              </a>
-            </li>
+            {companyLinks.map((link) => (
+              <li key={link.label}>
+                <Link
+                  to={link.to}
+                  className="transition-colors hover:text-cream"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -70,25 +82,23 @@ export default function Footer() {
             Support
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm">
+            {supportLinks.map((link) => (
+              <li key={link.label}>
+                <Link
+                  to={link.to}
+                  className="transition-colors hover:text-cream"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
             <li>
-              <Link to="/" className="transition-colors hover:text-cream">
-                Shipping
-              </Link>
-            </li>
-            <li>
-              <Link to="/" className="transition-colors hover:text-cream">
-                Returns
-              </Link>
-            </li>
-            <li>
-              <Link to="/" className="transition-colors hover:text-cream">
-                Lifetime repairs
-              </Link>
-            </li>
-            <li>
-              <Link to="/" className="transition-colors hover:text-cream">
-                FAQ
-              </Link>
+              <a
+                href="mailto:hello@acmeworkshop.com"
+                className="transition-colors hover:text-cream"
+              >
+                Email us
+              </a>
             </li>
           </ul>
         </div>
@@ -97,7 +107,15 @@ export default function Footer() {
       <div className="border-t border-stone-800">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-stone-500 sm:flex-row sm:px-6">
           <p>© {new Date().getFullYear()} ACME Workshop. All rights reserved.</p>
-          <p>Made by hand, mostly. Built with care, always.</p>
+          <div className="flex items-center gap-5">
+            <Link to="/privacy" className="transition-colors hover:text-stone-300">
+              Privacy
+            </Link>
+            <Link to="/terms" className="transition-colors hover:text-stone-300">
+              Terms
+            </Link>
+            <p>Made by hand, mostly.</p>
+          </div>
         </div>
       </div>
     </footer>

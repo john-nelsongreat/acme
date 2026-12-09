@@ -6,7 +6,10 @@ export type Product = {
   price: number
   description: string
   category: Category
+  /** Real photograph (Version 2) */
   image: string
+  /** Illustrated SVG art (Version 1) */
+  art: string
   rating: number
   reviews: number
   badge?: 'New' | 'Bestseller' | 'Limited'

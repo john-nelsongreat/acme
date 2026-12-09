@@ -1,9 +1,14 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import ProductCard from '../components/ProductCard'
+import ProductImage from '../components/ProductImage'
+import PostArt from '../components/PostArt'
 import { categories, products } from '../util/products'
+import { posts } from '../util/posts'
 import { notify } from '../util/toast'
+import { useVersion } from '../util/version'
 import type { Category } from '../types'
 
 type Sort = 'featured' | 'price-asc' | 'price-desc' | 'rating'
@@ -17,9 +22,24 @@ const sortLabels: Record<Sort, string> = {
 
 export default function HomePage() {
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState<Category | 'All'>('All')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const categoryParam = searchParams.get('category')
+  const initialCategory: Category | 'All' = categories.includes(
+    categoryParam as Category,
+  )
+    ? (categoryParam as Category)
+    : 'All'
+  const [category, setCategory] = useState<Category | 'All'>(initialCategory)
   const [sort, setSort] = useState<Sort>('featured')
   const [email, setEmail] = useState('')
+  const version = useVersion()
+
+  useEffect(() => {
+    const next = searchParams.get('category')
+    if (next && categories.includes(next as Category)) {
+      setCategory(next as Category)
+    }
+  }, [searchParams])
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -48,6 +68,15 @@ export default function HomePage() {
 
   const heroA = products[0]
   const heroB = products[10]
+  const journalPosts = posts.slice(0, 3)
+
+  const chooseCategory = (option: Category | 'All') => {
+    setCategory(option)
+    const next = new URLSearchParams(searchParams)
+    if (option === 'All') next.delete('category')
+    else next.set('category', option)
+    setSearchParams(next, { replace: true })
+  }
 
   const handleSubscribe = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -98,18 +127,25 @@ export default function HomePage() {
 
           <div className="relative">
             <div className="grid grid-cols-2 gap-4 rounded-3xl border border-stone-200 bg-gradient-to-br from-amber-100 via-orange-50 to-stone-100 p-5 shadow-xl">
-              <img
-                src={heroA.image}
-                alt={heroA.name}
-                className="aspect-square w-full rounded-2xl object-cover"
-              />
-              <div className="flex flex-col gap-4">
-                <img
-                  src={heroB.image}
-                  alt={heroB.name}
-                  className="aspect-square w-full rounded-2xl object-cover"
+              <Link to={`/product/${heroA.id}`} className="group block">
+                <ProductImage
+                  product={heroA}
+                  eager
+                  className="aspect-square w-full rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                 />
-                <div className="flex flex-1 flex-col justify-center rounded-2xl bg-ink p-4 text-cream">
+              </Link>
+              <div className="flex flex-col gap-4">
+                <Link to={`/product/${heroB.id}`} className="group block">
+                  <ProductImage
+                    product={heroB}
+                    eager
+                    className="aspect-square w-full rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                </Link>
+                <Link
+                  to={`/product/${heroA.id}`}
+                  className="flex flex-1 flex-col justify-center rounded-2xl bg-ink p-4 text-cream transition-colors hover:bg-stone-800"
+                >
                   <p className="text-[10px] uppercase tracking-[0.18em] text-stone-400">
                     Workshop pick
                   </p>
@@ -117,7 +153,7 @@ export default function HomePage() {
                     {heroA.name}
                   </p>
                   <p className="mt-1 text-sm text-stone-300">$64.00</p>
-                </div>
+                </Link>
               </div>
             </div>
           </div>
@@ -126,10 +162,18 @@ export default function HomePage() {
         {/* Trust strip */}
         <section className="border-y border-stone-200 bg-white/60">
           <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-6 text-center text-xs font-medium text-stone-600 sm:px-6 md:grid-cols-4">
-            <p>🚚 Free shipping over $75</p>
-            <p>↩️ 30-day returns, no questions</p>
-            <p>🔧 Lifetime repairs on all goods</p>
-            <p>🌲 Small batches, made to last</p>
+            <Link to="/shipping" className="transition-colors hover:text-accent">
+              🚚 Free shipping over $75
+            </Link>
+            <Link to="/returns" className="transition-colors hover:text-accent">
+              ↩️ 30-day returns, no questions
+            </Link>
+            <Link to="/repairs" className="transition-colors hover:text-accent">
+              🔧 Lifetime repairs on all goods
+            </Link>
+            <Link to="/about" className="transition-colors hover:text-accent">
+              🌲 Small batches, made to last
+            </Link>
           </div>
         </section>
 
@@ -159,7 +203,7 @@ export default function HomePage() {
                   <button
                     key={option}
                     type="button"
-                    onClick={() => setCategory(option)}
+                    onClick={() => chooseCategory(option)}
                     className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
                       active
                         ? 'border-ink bg-ink text-cream'
@@ -224,7 +268,7 @@ export default function HomePage() {
                 type="button"
                 onClick={() => {
                   setQuery('')
-                  setCategory('All')
+                  chooseCategory('All')
                 }}
                 className="mt-5 rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-cream transition-colors hover:bg-accent"
               >
@@ -244,20 +288,41 @@ export default function HomePage() {
               <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
                 Started in a garage. Still smells like one.
               </h2>
+              <div className="mt-5 space-y-4 text-stone-300">
+                <p className="leading-relaxed">
+                  ACME Workshop began in 1987 with a borrowed lathe, a stack of
+                  walnut offcuts, and a stubborn belief that the things you use
+                  every day should outlive you.
+                </p>
+                <p className="leading-relaxed">
+                  Four decades later, we still source from the same mills and
+                  tanneries, still test everything in the shop before it goes on
+                  the shelf, and still fix anything we sell — for life.
+                </p>
+                <p className="text-sm text-stone-500">— The ACME Workshop crew</p>
+              </div>
+              <Link
+                to="/about"
+                className="mt-6 inline-block rounded-full border border-stone-600 px-6 py-2.5 text-sm font-semibold text-cream transition-colors hover:border-amber-400 hover:text-amber-300"
+              >
+                Read the full story →
+              </Link>
             </div>
-            <div className="space-y-4 text-stone-300">
-              <p className="leading-relaxed">
-                ACME Workshop began in 1987 with a borrowed lathe, a stack of
-                walnut offcuts, and a stubborn belief that the things you use
-                every day should outlive you.
-              </p>
-              <p className="leading-relaxed">
-                Four decades later, we still source from the same mills and
-                tanneries, still test everything in the shop before it goes on
-                the shelf, and still fix anything we sell — for life.
-              </p>
-              <p className="text-sm text-stone-500">
-                — The ACME Workshop crew
+            <div className="overflow-hidden rounded-3xl border border-stone-700">
+              {version === 'v2' ? (
+                <img
+                  src="/workshop.jpg"
+                  alt="Inside the ACME Workshop"
+                  loading="lazy"
+                  className="aspect-[4/3] w-full object-cover"
+                />
+              ) : (
+                <div className="grid aspect-[4/3] w-full place-items-center bg-gradient-to-br from-amber-200 via-orange-200 to-stone-400 text-8xl">
+                  🛠️
+                </div>
+              )}
+              <p className="bg-stone-900 px-5 py-3 text-xs text-stone-400">
+                The bench at 6:40 a.m., before anyone has made coffee.
               </p>
             </div>
           </div>
@@ -274,58 +339,43 @@ export default function HomePage() {
                 The Workshop Journal
               </h2>
             </div>
-            <a href="#journal" className="text-sm font-semibold text-accent hover:underline">
+            <Link
+              to="/journal"
+              className="text-sm font-semibold text-accent hover:underline"
+            >
               Read all entries →
-            </a>
+            </Link>
           </div>
 
           <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {[
-              {
-                emoji: '🪵',
-                title: 'How to care for an end-grain board',
-                excerpt:
-                  'Oil it monthly, wax it quarterly, never soak it. A ten-minute routine that adds decades.',
-                tag: 'Care guide',
-              },
-              {
-                emoji: '🔪',
-                title: 'Sharpening, demystified',
-                excerpt:
-                  'You do not need ten stones. You need one, a strop, and the patience of a slow Sunday.',
-                tag: 'Technique',
-              },
-              {
-                emoji: '🌲',
-                title: 'Where our walnut comes from',
-                excerpt:
-                  'A visit to the family mill in the Willamette Valley that has supplied us since 1991.',
-                tag: 'Sourcing',
-              },
-            ].map((post) => (
+            {journalPosts.map((post) => (
               <article
-                key={post.title}
+                key={post.slug}
                 className="group overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-shadow hover:shadow-md"
               >
-                <div className="grid h-36 place-items-center bg-gradient-to-br from-stone-100 to-stone-200 text-5xl">
-                  {post.emoji}
-                </div>
+                <Link to={`/journal/${post.slug}`} className="block">
+                  <div className="h-36 overflow-hidden">
+                    <PostArt post={post} />
+                  </div>
+                </Link>
                 <div className="p-5">
                   <p className="text-[11px] font-semibold uppercase tracking-widest text-accent">
                     {post.tag}
                   </p>
-                  <h3 className="mt-2 font-display text-lg font-semibold leading-snug text-ink">
-                    {post.title}
-                  </h3>
+                  <Link to={`/journal/${post.slug}`}>
+                    <h3 className="mt-2 font-display text-lg font-semibold leading-snug text-ink transition-colors group-hover:text-accent">
+                      {post.title}
+                    </h3>
+                  </Link>
                   <p className="mt-2 text-sm leading-relaxed text-stone-500">
                     {post.excerpt}
                   </p>
-                  <a
-                    href="#journal"
+                  <Link
+                    to={`/journal/${post.slug}`}
                     className="mt-4 inline-block text-sm font-semibold text-ink transition-colors group-hover:text-accent"
                   >
                     Read more →
-                  </a>
+                  </Link>
                 </div>
               </article>
             ))}
@@ -333,7 +383,10 @@ export default function HomePage() {
         </section>
 
         {/* Newsletter */}
-        <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:pb-24">
+        <section
+          id="newsletter"
+          className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-16 sm:px-6 lg:pb-24"
+        >
           <div className="rounded-3xl border border-stone-200 bg-gradient-to-br from-amber-50 to-orange-50 px-6 py-12 text-center sm:px-12">
             <h2 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
               New goods, first dibs
